@@ -1,0 +1,17 @@
+{
+  "name": "KAVACH Global — Smart Tourist Safety",
+  "short_name": "KAVACH Safety",
+  "description": "Smart Tourist Safety & Travel Risk Intelligence Platform with offline emergency toolkit, geofencing, and tamper-evident Digital Tourist IDs.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070b14",
+  "theme_color": "#0284c7",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
