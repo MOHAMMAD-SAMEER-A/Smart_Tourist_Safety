@@ -2,10 +2,11 @@
 
 > A dual-persona tourist safety and travel risk intelligence SaaS platform combining live **Leaflet geofencing**, **SHA-256 tamper-evident Digital Tourist IDs**, **offline-first SMS telemetry compression**, and real-time **Command Center dispatch triage** — zero paid APIs, zero login walls.
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-geo--kavach.netlify.app-0284c7?logo=netlify&logoColor=white)](https://geo-kavach.netlify.app/)
 [![CI](https://github.com/MOHAMMAD-SAMEER-A/Smart_Tourist_Safety/actions/workflows/ci.yml/badge.svg)](https://github.com/MOHAMMAD-SAMEER-A/Smart_Tourist_Safety/actions/workflows/ci.yml)
 ![React 19](https://img.shields.io/badge/React-19-0284c7?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178c6?logo=typescript&logoColor=white)
-![Leaflet](https://img.shields.io/badge/Map-Leaflet%20%2B%20OSM%2FCarto-199900?logo=leaflet&logoColor=white)
+![Leaflet](https://img.shields.io/badge/Map-Leaflet%20%2B%20OpenStreetMap-199900?logo=leaflet&logoColor=white)
 ![Vitest](https://img.shields.io/badge/Tests-Vitest%20%2B%20RTL-6e9f18?logo=vitest&logoColor=white)
 ![Security](https://img.shields.io/badge/npm%20audit-0%20vulnerabilities-10b981)
 
@@ -56,7 +57,7 @@ flowchart LR
     Risk["Safety Score Engine (0-100 Breakdown)"]
     Ledger["SHA-256 Hash-Chain Ledger"]
     SMS["Offline SMS Packer / Unpacker (<40 chars)"]
-    Map["Leaflet + Free OSM / CartoDB Tiles"]
+    Map["Leaflet + Free OpenStreetMap Tiles"]
     Charts["Lazy Recharts Analytics"]
     SW["Service Worker (App Shell Cache)"]
   end
@@ -80,7 +81,7 @@ flowchart LR
 | --- | --- |
 | **Strict TypeScript + Zod validation** | Eliminates silent runtime corruption when hydrating `localStorage` or cross-tab `BroadcastChannel` payloads. |
 | **Pure `useReducer` state core** | Fixes React 19 `StrictMode` double-invocation purity bugs found in v1 where side effects ran inside state updaters. |
-| **Direct `leaflet` wrapper + free OSM/Carto tiles** | Avoids `react-leaflet` React 19 peer dependency conflicts and prevents paid map API key expiration traps on live portfolio demos. |
+| **Direct `leaflet` wrapper + free OpenStreetMap tiles** | Avoids `react-leaflet` React 19 peer dependency conflicts and prevents paid map API key expiration traps on live portfolio demos. |
 | **Synchronous FIPS 180-4 SHA-256** | Works identically offline, in non-HTTPS local previews, and in unit tests — verified directly against NIST SHA-256 test vectors. |
 | **Manual Vite chunk splitting + `React.lazy`** | Keeps initial entry lightweight by splitting `leaflet`, `recharts`, `lucide-react`, `qrcode`, and `zod` into independent cached chunks. |
 

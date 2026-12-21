@@ -100,7 +100,7 @@ export function RiskMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Swap CartoDB tiles seamlessly when theme changes
+  // Update tile layer URL if custom env theme URLs differ
   useEffect(() => {
     const layer = tileLayerRef.current;
     if (!layer) return;

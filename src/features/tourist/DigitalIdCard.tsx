@@ -95,7 +95,10 @@ export function DigitalIdCard() {
             <span className="text-ink-muted block text-[10px] uppercase tracking-wider">
               Decentralized ID
             </span>
-            <code className="font-mono text-ink-primary font-semibold break-all text-[11px]">
+            <code
+              title={tourist.did}
+              className="block font-mono text-ink-primary font-semibold truncate text-[10.5px]"
+            >
               {tourist.did}
             </code>
           </div>

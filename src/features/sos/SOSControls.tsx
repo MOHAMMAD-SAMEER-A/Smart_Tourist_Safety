@@ -202,8 +202,16 @@ export function SOSControls() {
             ) : (
               <>
                 <AlertTriangle className="w-7 h-7 mb-1" />
-                <span className="text-xs tracking-widest uppercase">
-                  {latestActiveIncident ? 'Send Update' : 'SOS'}
+                <span className="text-[11px] tracking-wider uppercase leading-tight px-2">
+                  {latestActiveIncident ? (
+                    <>
+                      Send
+                      <br />
+                      Update
+                    </>
+                  ) : (
+                    'SOS'
+                  )}
                 </span>
               </>
             )}

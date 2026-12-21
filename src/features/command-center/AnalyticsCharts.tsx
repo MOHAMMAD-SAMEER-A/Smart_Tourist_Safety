@@ -53,10 +53,12 @@ export default function AnalyticsCharts({
     },
   ];
 
-  const slaData = ['OPEN', 'ACKNOWLEDGED', 'DISPATCHED', 'RESOLVED'].map((status) => ({
-    status: status.slice(0, 4),
-    count: incidents.filter((i) => i.status === status).length,
-  }));
+  const slaData = [
+    { status: 'Open', count: incidents.filter((i) => i.status === 'OPEN').length },
+    { status: 'Ack', count: incidents.filter((i) => i.status === 'ACKNOWLEDGED').length },
+    { status: 'Dispatch', count: incidents.filter((i) => i.status === 'DISPATCHED').length },
+    { status: 'Resolved', count: incidents.filter((i) => i.status === 'RESOLVED').length },
+  ];
 
   return (
     <section className="panel p-5 space-y-4" aria-labelledby="analytics-heading">
@@ -82,7 +84,7 @@ export default function AnalyticsCharts({
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={volumeByRegion} margin={{ top: 6, right: 6, left: -24, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                <XAxis dataKey="name" tick={{ fill: axisColor, fontSize: 11 }} axisLine={false} tickLine={false} />
+                <XAxis dataKey="name" interval={0} tick={{ fill: axisColor, fontSize: 10 }} axisLine={false} tickLine={false} />
                 <YAxis allowDecimals={false} tick={{ fill: axisColor, fontSize: 11 }} axisLine={false} tickLine={false} />
                 <Tooltip
                   contentStyle={{
@@ -108,7 +110,7 @@ export default function AnalyticsCharts({
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={zoneDistribution} margin={{ top: 6, right: 6, left: -24, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                <XAxis dataKey="name" tick={{ fill: axisColor, fontSize: 11 }} axisLine={false} tickLine={false} />
+                <XAxis dataKey="name" interval={0} tick={{ fill: axisColor, fontSize: 10 }} axisLine={false} tickLine={false} />
                 <YAxis allowDecimals={false} tick={{ fill: axisColor, fontSize: 11 }} axisLine={false} tickLine={false} />
                 <Tooltip
                   contentStyle={{
@@ -137,7 +139,7 @@ export default function AnalyticsCharts({
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={slaData} margin={{ top: 6, right: 6, left: -24, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                <XAxis dataKey="status" tick={{ fill: axisColor, fontSize: 11 }} axisLine={false} tickLine={false} />
+                <XAxis dataKey="status" interval={0} tick={{ fill: axisColor, fontSize: 10 }} axisLine={false} tickLine={false} />
                 <YAxis allowDecimals={false} tick={{ fill: axisColor, fontSize: 11 }} axisLine={false} tickLine={false} />
                 <Tooltip
                   contentStyle={{

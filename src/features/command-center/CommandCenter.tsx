@@ -297,6 +297,8 @@ export default function CommandCenter({
             </p>
             <form onSubmit={handleDecodeSubmit} className="space-y-2">
               <input
+                id="sms-decoder-input"
+                name="smsPayload"
                 type="text"
                 value={smsInput}
                 onChange={(e) => setSmsInput(e.target.value)}
