@@ -67,10 +67,17 @@ export default function PhoneMockup() {
   });
 
   const handleCopySMS = () => {
-    navigator.clipboard.writeText(packedStr);
-    setCopied(true);
-    addSystemLog(`Packed SMS telemetry copied to clipboard: ${packedStr}`, 'info');
-    setTimeout(() => setCopied(false), 2000);
+    navigator.clipboard
+      .writeText(packedStr)
+      .then(() => {
+        setCopied(true);
+        addSystemLog(`Packed SMS telemetry copied to clipboard: ${packedStr}`, 'info');
+        setTimeout(() => setCopied(false), 2000);
+      })
+      .catch((err) => {
+        console.warn('Clipboard copy failed:', err);
+        addSystemLog('Clipboard copy failed (secure context / gesture required).', 'error');
+      });
   };
 
   return (

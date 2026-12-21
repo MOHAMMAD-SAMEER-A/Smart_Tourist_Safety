@@ -7,6 +7,8 @@ export default function MapSimulator() {
   const svgRef = useRef(null);
   const [draggedNode, setDraggedNode] = useState(null);
   const [hoveredZone, setHoveredZone] = useState(null);
+  const lastUpdate = useRef(0);
+  const DRAG_THROTTLE_MS = 250;
 
   // Coordinate conversion bounds:
   // Lng: 89.5 E to 97.5 E (Width: 800px)
@@ -72,6 +74,8 @@ export default function MapSimulator() {
   const handleMouseDown = (touristId, e) => {
     e.preventDefault();
     e.stopPropagation();
+    // Allow the first move of a new drag to write immediately.
+    lastUpdate.current = 0;
     setDraggedNode(touristId);
     setSelectedTouristId(touristId);
     addSystemLog(`Began dragging tactical locator node for ${tourists.find(t => t.id === touristId)?.name}`, 'info');
@@ -79,24 +83,45 @@ export default function MapSimulator() {
 
   const handleMouseMove = (e) => {
     if (!draggedNode || !svgRef.current) return;
-    
+
     const rect = svgRef.current.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    
+
     // Scale standard mouse coordinate within SVG viewbox 0-800, 0-500
     const svgX = (x / rect.width) * mapWidth;
     const svgY = (y / rect.height) * mapHeight;
-    
+
     const coords = toLatLng(svgX, svgY);
+
+    // Throttle location writes during a drag so a single drag does not append a
+    // blockchain block / spam system logs on every pointer move. The final
+    // position is always committed in handleMouseUp.
+    const now = Date.now();
+    if (now - lastUpdate.current < DRAG_THROTTLE_MS) return;
+    lastUpdate.current = now;
     updateTouristLocation(draggedNode, coords.lat, coords.lng);
   };
 
-  const handleMouseUp = () => {
-    if (draggedNode) {
-      addSystemLog(`Locking coordinates for ${tourists.find(t => t.id === draggedNode)?.name}`, 'success');
+  const handleMouseUp = (e) => {
+    if (!draggedNode) {
       setDraggedNode(null);
+      return;
     }
+    // Commit the final drag position unthrottled so the ledger always records
+    // where the node was dropped.
+    if (svgRef.current && e) {
+      const rect = svgRef.current.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const svgX = (x / rect.width) * mapWidth;
+      const svgY = (y / rect.height) * mapHeight;
+      const coords = toLatLng(svgX, svgY);
+      lastUpdate.current = 0;
+      updateTouristLocation(draggedNode, coords.lat, coords.lng);
+    }
+    addSystemLog(`Locking coordinates for ${tourists.find(t => t.id === draggedNode)?.name}`, 'success');
+    setDraggedNode(null);
   };
 
   return (

@@ -250,38 +250,50 @@ export const SafetyProvider = ({ children }) => {
 
   // Resolve an incident
   const resolveIncident = (incId) => {
+    let resolvedTouristId = '';
+    let resolvedTouristName = '';
+
     setIncidents(prev => {
       const inc = prev.find(i => i.id === incId);
       if (!inc) return prev;
-      
-      // Update tourist status back to OK
-      setTourists(prevTourists => {
-        return prevTourists.map(t => {
-          if (t.id === inc.touristId) {
-            createBlockchainRecord({
-              event: 'Incident Resolved',
-              incidentId: incId,
-              touristId: t.id,
-              touristName: t.name,
-              resolvedTime: Date.now()
-            });
-
-            return {
-              ...t,
-              status: 'OK',
-              phoneLogs: [
-                { time: new Date().toLocaleTimeString().substring(0, 5), msg: 'Emergency State Resolved by Command Center' },
-                ...t.phoneLogs
-              ]
-            };
-          }
-          return t;
-        });
-      });
-
+      resolvedTouristId = inc.touristId;
+      resolvedTouristName = inc.touristName;
       addSystemLog(`Incident ${incId} resolved successfully. Node status reset.`, 'success');
       return prev.map(i => i.id === incId ? { ...i, status: 'RESOLVED' } : i);
     });
+
+    if (resolvedTouristId) {
+      createBlockchainRecord({
+        event: 'Incident Resolved',
+        incidentId: incId,
+        touristId: resolvedTouristId,
+        touristName: resolvedTouristName,
+        resolvedTime: Date.now()
+      });
+
+      // Reset the tourist to OK only when no other open incident justifies SOS/WRN.
+      // `incidents` is the pre-update closure; we exclude `incId` itself (already
+      // marked RESOLVED above) so other open incidents are still detected correctly.
+      setTourists(prevTourists => {
+        return prevTourists.map(t => {
+          if (t.id !== resolvedTouristId) return t;
+
+          const otherOpen = incidents.some(
+            i => i.id !== incId && i.touristId === t.id && i.status === 'OPEN'
+          );
+          if (otherOpen) return t;
+
+          return {
+            ...t,
+            status: 'OK',
+            phoneLogs: [
+              { time: new Date().toLocaleTimeString().substring(0, 5), msg: 'Emergency State Resolved by Command Center' },
+              ...t.phoneLogs
+            ]
+          };
+        });
+      });
+    }
   };
 
   // Toggle offline simulator mode
@@ -396,26 +408,29 @@ export const SafetyProvider = ({ children }) => {
     }
 
     addSystemLog(`SMS Telemetry Decoded: Status=${decoded.status}, Lat=${decoded.lat.toFixed(4)}, Lng=${decoded.lng.toFixed(4)}`, 'success');
-    
-    // Identify which tourist matches coordinates or selected tourist
-    const activeTourist = tourists.find(t => t.id === selectedTouristId) || tourists[0];
-    
+
     setTourists(prevTourists => {
+      // Identify the target inside the updater using `prevTourists`, not the stale
+      // `tourists` closure snapshot, so the decoded telemetry always lands on the
+      // intended tourist even when other state updates are batched together.
+      const activeTourist = prevTourists.find(t => t.id === selectedTouristId) || prevTourists[0];
+      if (!activeTourist) return prevTourists;
+
+      // Trigger incident if status is SOS
+      if (decoded.status === 'SOS') {
+        triggerIncident(activeTourist, 'Emergency telemetry received via Offline SMS');
+      }
+
+      createBlockchainRecord({
+        event: 'Offline Telemetry Decoded',
+        touristId: activeTourist.id,
+        touristName: activeTourist.name,
+        packedString: packedStr,
+        decodedTelemetry: decoded
+      });
+
       return prevTourists.map(t => {
         if (t.id === activeTourist.id) {
-          // Trigger incident if status is SOS
-          if (decoded.status === 'SOS') {
-            triggerIncident(t, 'Emergency telemetry received via Offline SMS');
-          }
-
-          createBlockchainRecord({
-            event: 'Offline Telemetry Decoded',
-            touristId: t.id,
-            touristName: t.name,
-            packedString: packedStr,
-            decodedTelemetry: decoded
-          });
-
           return {
             ...t,
             lat: decoded.lat,

@@ -4,8 +4,10 @@
  */
 
 /**
- * Generates a mock SHA-256 string hash (64 hex characters) from any input message.
- * Completely deterministic and behaves like a cryptographic hash.
+ * Generates a deterministic mock hash (64 hex characters) from any input message.
+ * NOTE: This is a prototype/demo hash, NOT real cryptographic SHA-256. It is
+ * self-consistent with `calculateBlockHash` / `verifyChainIntegrity` for the
+ * mock ledger, but must not be treated as a cryptographic digest.
  * @param {string} message 
  * @returns {string} - 64-character hex string hash
  */

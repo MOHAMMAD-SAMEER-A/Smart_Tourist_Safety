@@ -417,7 +417,7 @@ export default function AdminDashboard() {
                   ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
                   : 'bg-red-500/10 text-red-400 border-red-500/20'
               }`}>
-                {verificationResult.isValid ? '✓ INTEGRITY VERIFIED (SHA-256 OK)' : `❌ TAMPERED: ${verificationResult.errorDetails}`}
+                {verificationResult.isValid ? '✓ INTEGRITY VERIFIED (HASH OK)' : `❌ TAMPERED: ${verificationResult.errorDetails}`}
               </span>
             )}
             <button
